@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NijiScan</title>
-<meta name="description" content="NijiScan — a privacy-first document scanning app for Android. No cloud, no sign-ups, everything stays on your phone.">
+<title>NijiScan — Scanner app. No card, no subscription, no trial trap.</title>
+<meta name="description" content="NijiScan: a full document scanner for Android with no card required and no subscription. Watch a short ad for an hour of Pro, or unlock everything for ₹299, once. Nothing leaves your phone.">
 <style>
   :root {
     --teal-dark: #0b5f57;
@@ -15,6 +15,7 @@
     --muted: #5b6b6a;
     --bg: #ffffff;
     --line: #e3eeec;
+    --amber: #e8912b;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -23,42 +24,75 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     color: var(--ink);
     background: var(--bg);
-    line-height: 1.6;
+    line-height: 1.55;
   }
   a { color: var(--teal-dark); }
+  img, video { max-width: 100%; }
+
+  /* ---------- Sticky mobile CTA (shows after scrolling past hero) ---------- */
+  .sticky-cta {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 50;
+    background: var(--teal-dark);
+    color: white;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 -6px 20px rgba(0,0,0,0.18);
+    transform: translateY(110%);
+    transition: transform 0.25s ease;
+  }
+  .sticky-cta.show { transform: translateY(0); }
+  .sticky-cta .msg { font-size: 0.85rem; font-weight: 600; line-height: 1.3; }
+  .sticky-cta .msg small { display: block; font-weight: 400; opacity: 0.85; font-size: 0.75rem; }
+  .sticky-cta .play-btn { padding: 9px 16px; font-size: 0.88rem; flex-shrink: 0; }
 
   /* ---------- Hero ---------- */
   header.hero {
     background: linear-gradient(135deg, var(--teal-dark), var(--teal));
     color: white;
-    padding: 64px 20px 88px;
+    padding: 48px 20px 64px;
     text-align: center;
   }
   .brand {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    margin-bottom: 20px;
+    gap: 12px;
+    margin-bottom: 18px;
   }
   .brand-mark {
-    width: 64px; height: 64px;
-    border-radius: 16px;
+    width: 48px; height: 48px;
+    border-radius: 13px;
     background: white;
     display: flex; align-items: center; justify-content: center;
-    padding: 8px;
+    padding: 6px;
     box-shadow: 0 8px 20px rgba(0,0,0,0.15);
   }
   .brand-mark img { width: 100%; height: 100%; object-fit: contain; }
-  header.hero h1 { margin: 0; font-size: 2.3rem; letter-spacing: -0.02em; }
-  header.hero p.tag {
-    margin: 14px auto 0;
-    font-size: 1.1rem;
-    opacity: 0.95;
-    max-width: 560px;
+  .brand span.name { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; opacity: 0.95; }
+
+  header.hero h1 {
+    margin: 0 auto;
+    font-size: 2.1rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    max-width: 640px;
   }
+  header.hero h1 .hl { color: #eafff9; }
+  header.hero p.tag {
+    margin: 16px auto 0;
+    font-size: 1.05rem;
+    opacity: 0.95;
+    max-width: 520px;
+  }
+  .hero-cta { margin-top: 28px; }
+  .hero-sub { margin-top: 10px; font-size: 0.85rem; opacity: 0.85; }
   .hero-badges {
-    margin-top: 26px;
+    margin-top: 22px;
     display: flex;
     gap: 10px;
     justify-content: center;
@@ -69,10 +103,10 @@
     border: 1px solid rgba(255,255,255,0.35);
     border-radius: 999px;
     padding: 6px 14px;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
   }
 
-  /* ---------- Get it on Google Play (Nov 2026) ---------- */
+  /* ---------- Get it on Google Play ---------- */
   .play-btn {
     display: inline-flex;
     align-items: center;
@@ -82,7 +116,7 @@
     text-decoration: none;
     font-weight: 700;
     font-size: 1.02rem;
-    padding: 12px 26px;
+    padding: 13px 28px;
     border-radius: 999px;
     box-shadow: 0 8px 20px rgba(0,0,0,0.18);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -91,18 +125,16 @@
   .play-btn svg { width: 20px; height: 20px; flex: 0 0 auto; }
   .play-btn.solid { background: var(--teal-dark); color: white; box-shadow: none; }
   .play-btn.solid:hover { box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
-  .hero-cta { margin-top: 26px; }
-  .pricing-cta { margin-top: 18px; }
 
   /* ---------- Layout ---------- */
-  main { max-width: 1040px; margin: -48px auto 0; padding: 0 20px 60px; }
-  section { margin-bottom: 28px; }
+  main { max-width: 1040px; margin: -32px auto 0; padding: 0 20px 56px; }
+  section { margin-bottom: 26px; }
   .card {
     background: var(--bg);
     border: 1px solid var(--line);
     border-radius: 18px;
     box-shadow: 0 10px 30px rgba(11, 95, 87, 0.08);
-    padding: 36px;
+    padding: 32px;
   }
   .card.panel { background: var(--panel); }
   .eyebrow {
@@ -113,71 +145,106 @@
     color: var(--teal);
     margin: 0 0 8px;
   }
-  h2.section-title { margin: 0 0 6px; font-size: 1.7rem; letter-spacing: -0.01em; }
-  p.section-sub { margin: 0 0 30px; color: var(--muted); max-width: 640px; }
+  h2.section-title { margin: 0 0 6px; font-size: 1.55rem; letter-spacing: -0.01em; }
+  p.section-sub { margin: 0 0 24px; color: var(--muted); max-width: 640px; }
 
-  /* ---------- Feature rows ---------- */
-  .feature-row {
-    display: flex;
-    gap: 40px;
-    align-items: center;
-    padding: 34px 0;
-    border-bottom: 1px solid var(--line);
+  /* ---------- Proof strip (the 3 pain points, up top, scannable in one glance) ---------- */
+  .proof-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
   }
-  .feature-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .feature-row.reverse { flex-direction: row-reverse; }
-  .feature-row .shot { flex: 0 0 auto; width: 240px; }
-  .feature-row .shot img {
-    width: 100%;
-    border-radius: 20px;
+  .proof-item {
+    background: var(--panel);
     border: 1px solid var(--line);
-    box-shadow: 0 10px 28px rgba(11, 95, 87, 0.14);
+    border-radius: 14px;
+    padding: 16px 14px;
+    text-align: center;
+  }
+  .proof-item .big { font-size: 1.35rem; font-weight: 800; color: var(--teal-dark); line-height: 1.15; }
+  .proof-item .small { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+  /* ---------- Hook grid (compact media cards — replaces the old 12 full-width rows) ---------- */
+  .hook-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .hook-card {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .hook-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(11,95,87,0.14); }
+  .hook-media {
+    aspect-ratio: 9 / 13;
+    background: var(--panel);
+    position: relative;
+  }
+  .hook-media img, .hook-media video {
+    width: 100%; height: 100%;
+    object-fit: cover;
     display: block;
   }
-  .feature-row .copy { flex: 1; min-width: 240px; }
-  .feature-row h3 { margin: 0 0 10px; font-size: 1.25rem; }
-  .feature-row p { margin: 0; color: var(--muted); }
-  .feature-row ul { margin: 12px 0 0; padding-left: 1.1em; color: var(--muted); }
-  .feature-row li { margin-bottom: 6px; }
-
-  /* ---------- Trust grid ---------- */
-  .trust-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 24px;
-    margin-top: 8px;
+  .hook-media .play-dot {
+    position: absolute;
+    bottom: 10px; right: 10px;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: rgba(11,95,87,0.85);
+    display: flex; align-items: center; justify-content: center;
   }
-  .trust-item h4 { margin: 0 0 6px; font-size: 1.02rem; }
-  .trust-item p { margin: 0; color: var(--muted); font-size: 0.95rem; }
-  .trust-item .icon { font-size: 1.6rem; margin-bottom: 8px; display: block; }
+  .hook-media .play-dot svg { width: 13px; height: 13px; fill: white; }
+  .hook-copy { padding: 14px 16px 18px; }
+  .hook-copy h3 { margin: 0 0 4px; font-size: 1rem; }
+  .hook-copy p { margin: 0; color: var(--muted); font-size: 0.86rem; }
+
+  /* ---------- Dense "also includes" list ---------- */
+  .more-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .more-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+  }
+  .more-item .icon { font-size: 1.1rem; line-height: 1; margin-top: 1px; }
+  .more-item h4 { margin: 0 0 2px; font-size: 0.92rem; }
+  .more-item p { margin: 0; color: var(--muted); font-size: 0.8rem; }
 
   /* ---------- Honesty callout ---------- */
   .callout {
     display: flex;
-    gap: 22px;
+    gap: 20px;
     align-items: flex-start;
   }
-  .callout .mark { font-size: 2.2rem; line-height: 1; }
-  .callout h2.section-title { margin-bottom: 10px; }
-  .callout p { color: var(--ink); margin: 0 0 14px; }
+  .callout .mark { font-size: 2rem; line-height: 1; }
+  .callout p { color: var(--ink); margin: 0 0 10px; font-size: 0.95rem; }
   .callout p:last-child { margin-bottom: 0; }
   .callout .muted { color: var(--muted); }
 
+  /* ---------- Trust grid ---------- */
+  .trust-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-top: 4px;
+  }
+  .trust-item h4 { margin: 0 0 4px; font-size: 0.96rem; }
+  .trust-item p { margin: 0; color: var(--muted); font-size: 0.86rem; }
+  .trust-item .icon { font-size: 1.4rem; margin-bottom: 6px; display: block; }
+
   /* ---------- Pricing ---------- */
-  .pricing-row {
-    display: flex;
-    gap: 40px;
-    align-items: center;
-  }
-  .pricing-row .shot { flex: 0 0 auto; width: 240px; }
-  .pricing-row .shot img {
-    width: 100%;
-    border-radius: 20px;
-    border: 1px solid var(--line);
-    box-shadow: 0 10px 28px rgba(11, 95, 87, 0.14);
-    display: block;
-  }
-  .pricing-row .copy { flex: 1; min-width: 240px; }
   .price-cards {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -190,23 +257,31 @@
     padding: 18px;
     background: white;
   }
-  .price-card.pro { border-color: var(--teal-light); background: #effaf7; }
+  .price-card.pro { border-color: var(--teal-light); background: #effaf7; position: relative; }
+  .price-card.pro::before {
+    content: "No subscription";
+    position: absolute;
+    top: -11px; right: 14px;
+    background: var(--amber);
+    color: white;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
   .price-card h4 { margin: 0 0 4px; font-size: 1rem; }
   .price-card .price { font-weight: 800; font-size: 1.3rem; color: var(--teal-dark); margin: 4px 0 8px; }
-  .price-card ul { margin: 0; padding-left: 1.1em; font-size: 0.9rem; color: var(--muted); }
+  .price-card ul { margin: 0; padding-left: 1.1em; font-size: 0.88rem; color: var(--muted); }
   .price-card li { margin-bottom: 4px; }
-  .no-sub-note {
-    margin-top: 14px;
-    font-size: 0.88rem;
-    color: var(--muted);
-  }
+  .no-sub-note { margin-top: 14px; font-size: 0.86rem; color: var(--muted); }
+  .pricing-cta { margin-top: 18px; text-align: center; }
 
   /* ---------- Publisher / legal ---------- */
   .identity-grid {
     display: grid;
-    grid-template-columns: 160px 1fr;
+    grid-template-columns: 150px 1fr;
     gap: 10px 18px;
-    font-size: 0.98rem;
+    font-size: 0.94rem;
   }
   .identity-grid dt { color: var(--muted); font-weight: 600; }
   .identity-grid dd { margin: 0; }
@@ -217,56 +292,53 @@
     text-decoration: none;
     border-bottom: 2px solid var(--teal-light);
     padding-bottom: 2px;
+    font-size: 0.92rem;
   }
   .links a:hover { color: var(--teal); }
 
   footer {
     text-align: center;
     color: var(--muted);
-    font-size: 0.9rem;
-    padding: 24px 20px 48px;
+    font-size: 0.88rem;
+    padding: 20px 20px 90px;
   }
 
-  /* ---------- Placeholder screenshot (features not yet captured) ---------- */
+  /* ---------- Placeholder media (not uploaded yet) ---------- */
   .placeholder-shot {
-    width: 100%;
-    aspect-ratio: 9 / 16;
-    border-radius: 20px;
-    border: 2px dashed var(--line);
-    background: var(--panel);
+    width: 100%; height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
     color: var(--muted);
-    font-size: 0.85rem;
-    padding: 16px;
+    font-size: 0.78rem;
+    padding: 14px;
+    background: repeating-linear-gradient(135deg, var(--panel), var(--panel) 10px, #ecf5f3 10px, #ecf5f3 20px);
   }
 
-  @media (max-width: 680px) {
-    .feature-row, .feature-row.reverse, .pricing-row { flex-direction: column; }
-    .feature-row .shot, .pricing-row .shot { width: 220px; }
+  @media (max-width: 760px) {
+    .proof-strip { grid-template-columns: 1fr 1fr; }
+    .hook-grid { grid-template-columns: 1fr 1fr; }
+    .more-grid { grid-template-columns: 1fr; }
     .price-cards { grid-template-columns: 1fr; }
-    .callout { flex-direction: column; }
+    .identity-grid { grid-template-columns: 1fr; }
+    .identity-grid dt { margin-top: 8px; }
+  }
+  @media (max-width: 480px) {
+    .proof-strip { grid-template-columns: 1fr; }
+    .hook-grid { grid-template-columns: 1fr 1fr; }
+    header.hero h1 { font-size: 1.65rem; }
+    .card { padding: 22px; }
   }
 
-  /* ---------- Motion (scroll reveal + hover lift) ---------- */
+  /* ---------- Motion ---------- */
   @media (prefers-reduced-motion: no-preference) {
     .reveal {
       opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
+      transform: translateY(16px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
     }
     .reveal.in-view { opacity: 1; transform: translateY(0); }
-    .feature-row .shot img,
-    .pricing-row .shot img {
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-    .feature-row .shot img:hover,
-    .pricing-row .shot img:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 16px 36px rgba(11, 95, 87, 0.22);
-    }
   }
 </style>
 </head>
@@ -275,142 +347,159 @@
 <header class="hero">
   <div class="brand">
     <div class="brand-mark"><img src="assets/logo.png" alt="NijiScan logo"></div>
-    <h1>NijiScan</h1>
+    <span class="name">NijiScan</span>
   </div>
-  <p class="tag">A straightforward document scanner for Android. Scan, organize, merge, compress, extract pages, make notes, lock exported PDFs and export your documents — entirely on your phone, with nothing sent anywhere else.</p>
+  <h1>No card. No subscription. <span class="hl">No trial trap.</span></h1>
+  <p class="tag">A full document scanner for Android. Watch a short ad for an hour of Pro, or unlock everything for ₹299 — once, forever. Your scans never leave your phone.</p>
   <div class="hero-cta">
-    <a class="play-btn" href="https://play.google.com/store/apps/details?id=com.nijiscan.app" target="_blank" rel="noopener">
+    <a class="play-btn" id="heroPlayBtn" href="https://play.google.com/store/apps/details?id=com.nijiscan.app" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg>
       Get it on Google Play
     </a>
+    <p class="hero-sub">Try every tool free · No sign-up needed</p>
   </div>
   <div class="hero-badges">
     <span>No sign-up</span>
     <span>No cloud upload</span>
-    <span>No subscriptions</span>
     <span>No watermarks</span>
+    <span>Built for 100+ page documents</span>
   </div>
 </header>
 
 <main>
 
-  <!-- Honest, humble framing — requested directly by the developer -->
+  <!-- Proof strip — the 3 pain points, readable in one glance, no scrolling needed -->
   <section>
-    <div class="card panel callout reveal">
-      <div class="mark">👋</div>
-      <div>
-        <h2 class="section-title">Just so we're upfront about it</h2>
-        <p>We're not going to tell you NijiScan is the best scanning app out there — there are bigger apps, from bigger teams, with bigger feature lists. What we can tell you is that it's built to cover the everyday scanning jobs people actually run into: receipts, notes, forms, books, IDs — scanned cleanly, organized sensibly, and kept on your device.</p>
-        <p>This is still an early, independently-built app, and it'll keep getting better from here. If something's missing or clunky, that's useful to know — feedback on features is genuinely welcome, not just a line we're putting on a website.</p>
-        <p class="muted">No watermarks on your exports. Scanning, organizing and sharing are free. A few extra tools can be unlocked for free by watching a short ad, and Pro, a one-time purchase, removes ads and unlocks everything for good. If you'd like to help keep the app maintained and growing, buying Pro is also the simplest way to do that.</p>
+    <div class="card reveal" style="padding: 20px 24px;">
+      <div class="proof-strip">
+        <div class="proof-item">
+          <div class="big">₹0 to try</div>
+          <div class="small">No card at signup. Ever.</div>
+        </div>
+        <div class="proof-item">
+          <div class="big">A few taps</div>
+          <div class="small">Jump any page to any spot</div>
+        </div>
+        <div class="proof-item">
+          <div class="big">100+ pages</div>
+          <div class="small">Built for big documents</div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Feature walkthrough -->
+  <!-- Hook grid — compact, media-led, replaces the long feature walkthrough -->
   <section>
-    <div class="card">
-      <p class="eyebrow">What it does</p>
-      <h2 class="section-title">Everything you need to turn paper into a usable file</h2>
-      <p class="section-sub">A quick look at the core workflow — from pointing your camera at a page to ending up with an organized, exportable document.</p>
+    <div class="card reveal">
+      <p class="eyebrow">See it in action</p>
+      <h2 class="section-title">The parts other scanner apps get wrong</h2>
+      <p class="section-sub">Short clips of the things that are genuinely different about NijiScan — not a feature list, just watch.</p>
 
-      <div class="feature-row reveal">
-        <div class="shot"><img data-shot src="assets/scan-capture.jpg" alt="NijiScan capture screen scanning a document"></div>
-        <div class="copy">
-          <h3>Scan with auto-crop and edge detection</h3>
-          <p>Point your camera at a page and NijiScan detects the edges, straightens the perspective, and cleans it up automatically. Multi-page documents and book mode are both supported for when you're scanning more than a single flat sheet.</p>
+      <div class="hook-grid">
+        <div class="hook-card">
+          <div class="hook-media">
+            <video data-clip muted loop playsinline preload="metadata" poster="assets/rearrange.jpg">
+              <source src="assets/videos/quick-reorder.mp4" type="video/mp4">
+            </video>
+            <div class="play-dot"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <div class="hook-copy">
+            <h3>Move page 100 to page 1 in a few taps</h3>
+            <p>Type the page number and where it goes — or select a whole block and move it at once. No dragging past a hundred others one by one.</p>
+          </div>
+        </div>
+
+        <div class="hook-card">
+          <div class="hook-media">
+            <video data-clip muted loop playsinline preload="metadata" poster="assets/add-pages.jpg">
+              <source src="assets/videos/add-page.mp4" type="video/mp4">
+            </video>
+            <div class="play-dot"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <div class="hook-copy">
+            <h3>Add a page exactly where it belongs</h3>
+            <p>From the document grid, choose where the new page goes — beginning, end, or right after page 47 — then scan or pick it. No dragging into place afterward.</p>
+          </div>
+        </div>
+
+        <div class="hook-card">
+          <div class="hook-media">
+            <video data-clip muted loop playsinline preload="metadata" poster="assets/compress.jpg">
+              <source src="assets/videos/compress.mp4" type="video/mp4">
+            </video>
+            <div class="play-dot"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <div class="hook-copy">
+            <h3>Compress to the size you need</h3>
+            <p>Pick a target size, preview the quality, then decide — instead of guessing and re-exporting.</p>
+          </div>
+        </div>
+
+        <div class="hook-card">
+          <div class="hook-media">
+            <video data-clip muted loop playsinline preload="metadata" poster="assets/snip-note.jpg">
+              <source src="assets/videos/add-note.mp4" type="video/mp4">
+            </video>
+            <div class="play-dot"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <div class="hook-copy">
+            <h3>Pull any piece into a note</h3>
+            <p>Select a piece of any page and add it to a note, stamped with where it came from.</p>
+          </div>
+        </div>
+
+        <div class="hook-card">
+          <div class="hook-media">
+            <video data-clip muted loop playsinline preload="metadata" poster="assets/merge.jpg">
+              <source src="assets/videos/merge.mp4" type="video/mp4">
+            </video>
+            <div class="play-dot"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <div class="hook-copy">
+            <h3>Merge documents in one tap</h3>
+            <p>Pick the PDFs, review the order, merge — any PDF already on your phone works too, not just ones scanned here.</p>
+          </div>
+        </div>
+
+        <div class="hook-card">
+          <div class="hook-media">
+            <video data-clip muted loop playsinline preload="metadata" poster="assets/extract.jpg">
+              <source src="assets/videos/extract.mp4" type="video/mp4">
+            </video>
+            <div class="play-dot"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <div class="hook-copy">
+            <h3>Pull pages into their own document</h3>
+            <p>Select the pages you need, then copy or move them into a new or existing document.</p>
+          </div>
         </div>
       </div>
+    </div>
+  </section>
 
-      <div class="feature-row reverse reveal">
-        <div class="shot"><img data-shot src="assets/crop.jpg" alt="Adjusting crop corners with a magnifier"></div>
-        <div class="copy">
-          <h3>Fine-tune the crop with a magnifier</h3>
-          <p>Drag a corner and a magnifier shows exactly where the edge sits, so nothing at the edge of the page gets cut off. Auto crop, manual crop or no crop at all — it's your choice for each page.</p>
-        </div>
+  <!-- Honest framing — kept, shortened -->
+  <section>
+    <div class="card panel callout reveal">
+      <div class="mark">👋</div>
+      <div>
+        <h2 class="section-title">Just so we're upfront</h2>
+        <p>We're not going to claim NijiScan is the biggest scanner app out there — there are bigger apps, from bigger teams, with bigger feature lists. What we can tell you is that it covers the everyday jobs people actually run into — receipts, notes, forms, books, IDs — scanned cleanly, organized sensibly, and kept on your device, without asking for a card or a subscription just to try it.</p>
+        <p class="muted">It's still an early, independently-built app, and it'll keep getting better from here. If something's missing or clunky, that's useful to know — feedback on features is genuinely welcome, and it goes somewhere.</p>
       </div>
+    </div>
+  </section>
 
-      <div class="feature-row reveal">
-        <div class="shot"><img data-shot src="assets/filters.jpg" alt="Choosing a filter for a scanned page"></div>
-        <div class="copy">
-          <h3>Pick a look, apply it to every page</h3>
-          <p>Go from the untouched original to crisp, high-contrast text with one tap, on a single page or the whole document at once. The original is always kept, so you can switch filters back whenever you like.</p>
-        </div>
+  <!-- Dense "everything else" grid — replaces the remaining full-width feature rows -->
+  <section>
+    <div class="card reveal">
+      <p class="eyebrow">Also included</p>
+      <h2 class="section-title">Everything else that comes with it</h2>
+      <div class="more-grid">
+        <div class="more-item"><span class="icon">🪪</span><div><h4>ID card scans</h4><p>Front and back, placed on one page at real card size.</p></div></div>
+        <div class="more-item"><span class="icon">📖</span><div><h4>Book mode</h4><p>Auto spine-split for two-page spreads, no separate crop step.</p></div></div>
+        <div class="more-item"><span class="icon">🔒</span><div><h4>Lock documents</h4><p>Keep sensitive scans out of reach until you unlock them.</p></div></div>
+        <div class="more-item"><span class="icon">🗂️</span><div><h4>Folders &amp; search</h4><p>A plain, organized document list — nothing fancier than it needs to be.</p></div></div>
       </div>
-
-      <div class="feature-row reverse reveal">
-        <div class="shot"><img data-shot src="assets/id-cards.jpg" alt="Scanning an ID card front and back"></div>
-        <div class="copy">
-          <h3>Scan ID cards, front and back</h3>
-          <p>Guided capture for each side, then both sides are placed on one A4 page at real card size — ready to print or submit.</p>
-        </div>
-      </div>
-
-      <div class="feature-row reveal">
-        <div class="shot"><img data-shot src="assets/add-pages.jpg" alt="Choosing where to add new pages"></div>
-        <div class="copy">
-          <h3>Add pages exactly where they belong</h3>
-          <p>Most scanner apps tack new pages onto the end of a document and leave you to drag them into place afterward. NijiScan asks first — add new pages at the beginning, the end, or right after any specific page — so you're not immediately reordering what you just added.</p>
-        </div>
-      </div>
-
-      <div class="feature-row reverse reveal">
-        <div class="shot"><img data-shot src="assets/rearrange.jpg" alt="Moving selected pages to an exact position"></div>
-        <div class="copy">
-          <h3>The fastest page reordering you'll use</h3>
-          <p>Missed scanning in sequence, or just wish a page would teleport instead of getting dragged there? Drag-and-drop handles the small shuffles — nudge a page up or down, move a few at once. For the long hauls, Quick Reorder lets you select any page (or a handful) and send them straight to an exact position — beginning, end, or anywhere between — instantly.</p>
-          <p>Dragging page 100 all the way to page 1 by hand feels like a road trip. Quick Reorder skips straight to the flight.</p>
-        </div>
-      </div>
-
-      <div class="feature-row reveal">
-        <div class="shot"><img data-shot src="assets/extract.jpg" alt="Copying selected pages into a new document"></div>
-        <div class="copy">
-          <h3>Pull pages out into their own document</h3>
-          <p>Select the pages you need and copy or move them into a new document or an existing one. Pages from text PDFs that you haven't edited keep their selectable text.</p>
-        </div>
-      </div>
-
-      <div class="feature-row reverse reveal">
-        <div class="shot"><img data-shot src="assets/merge.jpg" alt="Merging documents in NijiScan"></div>
-        <div class="copy">
-          <h3>Merge documents together</h3>
-          <p>Scanned something across two sessions, or need to combine a few separate documents into one file? Merge pulls them together into a single document — any PDF already on your phone works too, not just ones scanned here — without needing another app. Pages from text PDFs that you haven't edited keep their selectable text in the result.</p>
-        </div>
-      </div>
-
-      <div class="feature-row reveal">
-        <div class="shot"><img data-shot src="assets/snip-note.jpg" alt="A note made from snipped pieces"></div>
-        <div class="copy">
-          <h3>Pull pieces into one note</h3>
-          <p>Snip to Note cuts a piece out of any PDF or photo and drops it into a note alongside pieces from elsewhere — each one automatically stamped with where it came from (source, page, time), so you're not left guessing later.</p>
-        </div>
-      </div>
-
-      <div class="feature-row reverse reveal">
-        <div class="shot"><img data-shot src="assets/compress.jpg" alt="Preview of a compressed document"></div>
-        <div class="copy">
-          <h3>Compress to the size you actually need</h3>
-          <p>Need a document small enough to email or upload to a form with a size limit? Pick a target size and NijiScan works out a quality level to get you there, rather than leaving you to guess.</p>
-        </div>
-      </div>
-
-      <div class="feature-row reveal">
-        <div class="shot"><img data-shot src="assets/lock.jpg" alt="Locking a sensitive document"></div>
-        <div class="copy">
-          <h3>Lock documents that shouldn't be one tap away</h3>
-          <p>Some scans — IDs, medical reports, financial paperwork — aren't meant to be visible to anyone who picks up your phone. Lock a document and it stays out of reach until you unlock it.</p>
-        </div>
-      </div>
-
-      <div class="feature-row reverse reveal">
-        <div class="shot"><img data-shot src="assets/home.jpg" alt="NijiScan home screen with organized documents and folders"></div>
-        <div class="copy">
-          <h3>Keep it all organized, on your phone</h3>
-          <p>Folders, search, and a plain document list — nothing fancier than it needs to be. Everything you scan stays stored locally, so there's no account to set up and nothing waiting on a server somewhere else.</p>
-        </div>
-      </div>
-
     </div>
   </section>
 
@@ -419,38 +508,27 @@
     <div class="card panel reveal">
       <p class="eyebrow">Privacy</p>
       <h2 class="section-title">Your documents stay yours</h2>
-      <p class="section-sub">No account, no cloud sync, no analytics pipeline collecting what you scan. The processing happens on your device because there's no server-side part of NijiScan for it to go through.</p>
+      <p class="section-sub">No account, no cloud sync, no analytics pipeline collecting what you scan. There's no server-side part of NijiScan for your pages to go through.</p>
       <div class="trust-grid">
-        <div class="trust-item">
-          <span class="icon">📁</span>
-          <h4>Exports stay, app data doesn't</h4>
-          <p>Exported PDFs are saved as regular files on your phone and stick around like any other file. Documents still sitting inside NijiScan itself aren't backed up anywhere, so they won't carry over if you uninstall the app — even reinstalling on the same phone and account won't bring them back.</p>
-        </div>
         <div class="trust-item">
           <span class="icon">📵</span>
           <h4>No cloud upload</h4>
-          <p>Scanning, cropping, and exporting all happen locally. Your pages never leave your phone to get processed.</p>
+          <p>Scanning, cropping and exporting all happen on your phone.</p>
         </div>
         <div class="trust-item">
           <span class="icon">🔑</span>
-          <h4>No account required</h4>
-          <p>There's nothing to sign up for and nothing tied to an email or phone number to use the app.</p>
+          <h4>No NijiScan account</h4>
+          <p>Nothing to sign up for inside the app. Your Google Play account is only used to restore Pro if you reinstall.</p>
         </div>
         <div class="trust-item">
-          <span class="icon">🔒</span>
-          <h4>Lock sensitive documents</h4>
-          <p>Keep specific documents hidden behind a lock screen within the app, separate from your phone's own lock.</p>
+          <span class="icon">📁</span>
+          <h4>Your files, right where you left them</h4>
+          <p>Export a document and it's saved as a normal file on your phone — yours to keep, move, or back up however you like. Nothing you scan is synced to a server, so exporting anything important is the simple way to always have a copy.</p>
         </div>
         <div class="trust-item">
           <span class="icon">📢</span>
           <h4>About the ads</h4>
-          <p>Ads in the free version come from Google AdMob, which uses device identifiers as described in our Privacy Policy. Your documents are never part of that.</p>
-        </div>
-        <div class="trust-item">
-          <span class="icon">🗂️</span>
-          <h4>You control the files</h4>
-          <p>Export, share or delete documents whenever you want — there's no remote copy to also go clean up.</p>
-        </div>
+          <p>Ads come from Google AdMob. Your documents are never part of that.</p>
         </div>
       </div>
     </div>
@@ -460,43 +538,35 @@
   <section>
     <div class="card reveal">
       <p class="eyebrow">Pricing</p>
-      <h2 class="section-title">Free with ads, or pay once for everything</h2>
-      <div class="pricing-row">
-        <div class="shot"><img data-shot src="assets/go-pro.jpg" alt="Go Pro option in NijiScan"></div>
-        <div class="copy">
-          <p>NijiScan is free to use, supported by ads. Every feature is open for your first 3 days. After that, the extra tools (Notes, Compress, Merge, Lock, password-protected PDFs, ID card scans after the first 5, and Book mode beyond 50 pages in one session) unlock for an hour at a time when you watch a short ad. Pro is a single one-time purchase that removes ads and unlocks everything permanently. It's not a subscription, and not a recurring charge you have to remember to cancel.</p>
-          <div class="price-cards">
-            <div class="price-card">
-              <h4>Free</h4>
-              <div class="price">₹0</div>
-              <ul>
-                <li>Unlimited scanning, cropping, filters and export</li>
-                <li>Organize, rearrange, add and extract pages</li>
-                <li>Everything open for the first 3 days</li>
-                <li>Extra tools unlock for an hour per short ad</li>
-                <li>Supported by ads</li>
-              </ul>
-            </div>
-            <div class="price-card pro">
-              <h4>Pro</h4>
-              <div class="price">₹299</div>
-              <ul>
-                <li>Ads removed</li>
-                <li>Every tool unlocked permanently</li>
-                <li>Pay once, no renewal</li>
-                <li>Restores on reinstall or a new phone with the same Google account</li>
-                <li>Helps fund continued development</li>
-              </ul>
-            </div>
-          </div>
-          <p class="no-sub-note">No watermarks on exported documents, on Free or Pro.</p>
-          <div class="pricing-cta">
-            <a class="play-btn solid" href="https://play.google.com/store/apps/details?id=com.nijiscan.app" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg>
-      Get it on Google Play
-    </a>
-          </div>
+      <h2 class="section-title">No card, before or after. Ever.</h2>
+      <p class="section-sub">Every Pro tool is open for your first 3 days, no card needed. After that, there's still no card — watch one short ad for a full hour of Pro access, as many times as you like. Or skip the ads for good with a one-time payment that costs less than a pizza.</p>
+      <div class="price-cards">
+        <div class="price-card">
+          <h4>Free</h4>
+          <div class="price">₹0</div>
+          <ul>
+            <li>All Pro tools open for your first 3 days</li>
+            <li>After that: one short ad = a full hour of Pro, repeatable anytime</li>
+            <li>Scanning, organizing and exporting stay free, always</li>
+          </ul>
         </div>
+        <div class="price-card pro">
+          <h4>Pro</h4>
+          <div class="price">₹299 once</div>
+          <ul>
+            <li>Every tool unlocked for good, ads removed</li>
+            <li>Costs less than a pizza — pay once, no renewal, no auto-charge</li>
+            <li>Restores free on reinstall, same Google Play account</li>
+            <li>Helps fund continued development</li>
+          </ul>
+        </div>
+      </div>
+      <p class="no-sub-note">No watermarks on exported documents, on Free or Pro.</p>
+      <div class="pricing-cta">
+        <a class="play-btn solid" href="https://play.google.com/store/apps/details?id=com.nijiscan.app" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg>
+          Get it on Google Play
+        </a>
       </div>
     </div>
   </section>
@@ -541,10 +611,15 @@
   &copy; 2026 NijiScan &middot; MGB Studio
 </footer>
 
+<!-- Sticky mobile CTA — appears once the hero is scrolled past, keeps the install action one thumb-tap away the whole time -->
+<div class="sticky-cta" id="stickyCta">
+  <div class="msg">NijiScan<small>No card · No subscription</small></div>
+  <a class="play-btn solid" href="https://play.google.com/store/apps/details?id=com.nijiscan.app" target="_blank" rel="noopener">Install free</a>
+</div>
+
 <script>
-  // Nov 2026: any screenshot not uploaded yet falls back to the dashed
-  // "Screenshot coming soon" box, so new files can simply be dropped into
-  // assets/ later with the names listed in SCREENSHOTS_NEEDED.txt.
+  // Any screenshot not uploaded yet falls back to a dashed placeholder box,
+  // so files can be dropped into assets/ later with the same names.
   document.querySelectorAll('img[data-shot]').forEach(function (img) {
     function fallback() {
       var d = document.createElement('div');
@@ -556,10 +631,54 @@
     if (img.complete && img.naturalWidth === 0) fallback();
   });
 
-  // Scroll-reveal for .reveal elements, and a hover-lift on screenshots
-  // (hover rule lives in CSS, gated the same way). Both respect
-  // prefers-reduced-motion — on a reduced-motion device everything is
-  // just shown immediately, no animation at all.
+  // Same fallback for the demo clips in the hook grid: until a clip is recorded
+  // and dropped into assets/videos/, its poster image shows; if even the poster
+  // is missing, fall back to a placeholder box. Clips that do load autoplay
+  // muted + looped once they're in view, so they read as "always playing" demos.
+  document.querySelectorAll('video[data-clip]').forEach(function (video) {
+    function posterFallback() {
+      var d = document.createElement('div');
+      d.className = 'placeholder-shot';
+      d.textContent = 'Demo clip coming soon';
+      video.replaceWith(d);
+    }
+    video.addEventListener('error', posterFallback, true);
+
+    var probe = new Image();
+    probe.onerror = posterFallback;
+    probe.src = video.getAttribute('poster');
+  });
+
+  if ('IntersectionObserver' in window) {
+    var clipObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var el = entry.target;
+        if (entry.isIntersecting) {
+          el.play && el.play().catch(function () {});
+        } else {
+          el.pause && el.pause();
+        }
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('video[data-clip]').forEach(function (el) { clipObserver.observe(el); });
+  }
+
+  // Sticky install bar: hidden over the hero (which already has its own big
+  // CTA), appears once the visitor has scrolled into the content.
+  (function () {
+    var bar = document.getElementById('stickyCta');
+    var hero = document.querySelector('header.hero');
+    if (!bar || !hero) return;
+    function update() {
+      var past = window.scrollY > hero.offsetHeight - 80;
+      bar.classList.toggle('show', past);
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  })();
+
+  // Scroll-reveal for .reveal elements, respecting prefers-reduced-motion —
+  // on a reduced-motion device everything is just shown immediately.
   (function () {
     var items = document.querySelectorAll('.reveal');
     var prefersMotion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
